@@ -1,0 +1,577 @@
+{% extends "base.html" %}
+{% block title %}Módulos Educativos — Ley Antilavado{% endblock %}
+
+{% block content %}
+<section class="page-intro reveal-up">
+    <div>
+        <div class="eyebrow">Cumplimiento normativo</div>
+        <h2>Módulos Educativos</h2>
+        <p>
+            Guía práctica sobre la Ley Antilavado y las obligaciones de las
+            Organizaciones de la Sociedad Civil.
+        </p>
+    </div>
+</section>
+
+{# ── Module data ── #}
+{% set modulos = [
+  {
+    "num": "01",
+    "color": "blue",
+    "pregunta": "¿Qué es la Ley Antilavado?",
+    "resumen": "Marco legal que previene el uso de organizaciones para limpiar recursos de origen ilícito.",
+    "cuerpo": [
+      {
+        "tipo": "parrafo",
+        "texto": "La <strong>Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita</strong>, mejor conocida como <em>Ley Antilavado</em>, busca prevenir que personas o grupos que obtienen recursos de forma ilegal utilicen empresas, organizaciones o donaciones para «limpiar» el dinero y hacerlo parecer legal."
+      },
+      {
+        "tipo": "parrafo",
+        "texto": "Garantiza que el dinero que circula en las organizaciones sociales sea transparente y no provenga de actividades ilícitas."
+      }
+    ]
+  },
+  {
+    "num": "02",
+    "color": "green",
+    "pregunta": "¿Qué es una Actividad Vulnerable?",
+    "resumen": "Actividades con mayor riesgo de introducir dinero ilícito al sistema legal, reguladas por el Art. 17 LFPIORPI.",
+    "cuerpo": [
+      {
+        "tipo": "parrafo",
+        "texto": "Son actividades donde existe mayor riesgo de que se intente introducir dinero ilícito al sistema legal."
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "El Artículo 17 enumera los tipos más comunes:"
+      },
+      {
+        "tipo": "lista",
+        "lista": [
+          "Las vinculadas a la práctica de juegos con apuesta, concursos o sorteos.",
+          "El ofrecimiento habitual o profesional de operaciones de mutuo, garantía, préstamos o créditos.",
+          "La <strong>recepción de donativos</strong> por parte de Asociaciones y Sociedades sin fines de lucro, por un valor igual o superior al equivalente a <strong>1,605 veces el valor diario de la UMA</strong>."
+        ]
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "Obligaciones de las actividades vulnerables:"
+      },
+      {
+        "tipo": "lista_check",
+        "lista": [
+          "Identificar a las personas que realizan donativos.",
+          "Identificar de dónde provienen los recursos.",
+          "Conservar registros de las operaciones.",
+          "Reportar las operaciones a las autoridades."
+        ]
+      }
+    ]
+  },
+  {
+    "num": "03",
+    "color": "yellow",
+    "pregunta": "¿Qué es la UMA y cómo se calcula el umbral?",
+    "resumen": "Unidad de referencia para calcular los límites a partir de los cuales una operación debe reportarse.",
+    "cuerpo": [
+      {
+        "tipo": "referencia",
+        "texto": "Art. 2 Fracción III — Ley para determinar el valor de la UMA"
+      },
+      {
+        "tipo": "parrafo",
+        "texto": "La <strong>UMA</strong> (Unidad de Medida y Actualización) es «la unidad de cuenta, índice, base, medida o referencia para determinar la cuantía del pago de las obligaciones y supuestos previstos en las leyes federales»."
+      },
+      {
+        "tipo": "destacado",
+        "texto": "Un <strong>umbral</strong> es la cantidad mínima de dinero que, si se supera, debe reportarse al gobierno. Se calcula multiplicando el <strong>valor diario de la UMA × 1,605</strong>."
+      },
+      {
+        "tipo": "parrafo",
+        "texto": "El valor de la UMA es actualizado anualmente por el INEGI. Este valor establece los límites a partir de los cuales una operación se convierte en actividad vulnerable y debe notificarse a la autoridad."
+      }
+    ]
+  },
+  {
+    "num": "04",
+    "color": "teal",
+    "pregunta": "¿Cómo presento un aviso ante la Secretaría de Hacienda?",
+    "resumen": "Proceso para presentar avisos a través del portal SPPLD de la SHCP.",
+    "cuerpo": [
+      {
+        "tipo": "requisitos",
+        "titulo": "Requisitos previos",
+        "lista": [
+          "Estar inscrito en el padrón de actividades vulnerables.",
+          "Contar con e.firma vigente (FIEL)."
+        ]
+      },
+      {
+        "tipo": "pasos",
+        "titulo": "Pasos para presentar el aviso",
+        "lista": [
+          "Ingresar al <strong>Portal de Prevención de Lavado de Dinero (SPPLD)</strong>.",
+          "Introducir los datos de e.firma.",
+          "Seleccionar la opción <em>Avisos e Informes</em>."
+        ]
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "Información que debe incluir el aviso:"
+      },
+      {
+        "tipo": "lista",
+        "lista": [
+          "Datos generales de quien realiza la actividad vulnerable.",
+          "Datos generales del cliente o usuario y, en su caso, del dueño beneficiario (Art. 18 Fracc. II LFPIORPI).",
+          "Descripción general de la operación."
+        ]
+      },
+      {
+        "tipo": "destacado",
+        "texto": "Al presentar el aviso se obtiene un <strong>acuse de presentación</strong>. Es importante conservarlo como comprobante."
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "Plazos importantes:"
+      },
+      {
+        "tipo": "lista_check",
+        "lista": [
+          "<strong>Con indicios de recursos ilícitos:</strong> presentar aviso dentro de las 24 horas siguientes.",
+          "<strong>Sin superar el umbral (Art. 17 LFPIORPI):</strong> enviar informe en ceros a más tardar el día 17 del mes siguiente."
+        ]
+      }
+    ]
+  },
+  {
+    "num": "05",
+    "color": "orange",
+    "pregunta": "¿Qué es una Operación Relevante?",
+    "resumen": "Transacción que supera los umbrales legales y debe reportarse a la SHCP.",
+    "cuerpo": [
+      {
+        "tipo": "referencia",
+        "texto": "Art. 17 — Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita"
+      },
+      {
+        "tipo": "parrafo",
+        "texto": "Una <strong>Operación Relevante</strong> es aquella que, por el monto de dinero involucrado, supera los umbrales establecidos por la ley, por lo que debe ser reportada a las autoridades para su supervisión."
+      },
+      {
+        "tipo": "parrafo",
+        "texto": "Se consideran actividades vulnerables aquellas que, por su naturaleza o monto, pueden ser utilizadas para ocultar recursos de procedencia ilícita. Cuando las operaciones relacionadas superan ciertos límites en UMA, se convierten en operaciones relevantes y deben reportarse mediante avisos a la SHCP."
+      },
+      {
+        "tipo": "destacado",
+        "texto": "El objetivo de reportar estas operaciones es <strong>prevenir el lavado de dinero</strong> y asegurar que las transacciones económicas sean transparentes y legales."
+      }
+    ]
+  },
+  {
+    "num": "06",
+    "color": "red",
+    "pregunta": "¿Qué es una Operación Inusual?",
+    "resumen": "Transacción atípica que no coincide con el perfil del cliente y puede indicar lavado de dinero.",
+    "cuerpo": [
+      {
+        "tipo": "referencia",
+        "texto": "Art. 18 — Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita"
+      },
+      {
+        "tipo": "parrafo",
+        "texto": "Una <strong>Operación Inusual</strong> es una transacción que, por sus características, comportamiento o falta de justificación económica, no coincide con el perfil normal del cliente o usuario, lo que puede generar sospecha de que los recursos provienen de actividades ilícitas."
+      },
+      {
+        "tipo": "parrafo",
+        "texto": "Las personas que realicen actividades vulnerables deben identificar y analizar operaciones que presenten características atípicas o que no correspondan con el comportamiento normal del cliente. Cuando se detectan estas situaciones, la operación debe reportarse a la SHCP mediante los avisos correspondientes."
+      },
+      {
+        "tipo": "destacado",
+        "texto": "El objetivo es detectar posibles intentos de <strong>lavado de dinero o financiamiento de actividades ilícitas</strong>, fortaleciendo los mecanismos de prevención y supervisión."
+      }
+    ]
+  },
+  {
+    "num": "07",
+    "color": "purple",
+    "pregunta": "¿Qué significa «beneficiario controlador»?",
+    "resumen": "Persona física que, directa o indirectamente, controla o recibe el beneficio final de una operación.",
+    "cuerpo": [
+      {
+        "tipo": "referencia",
+        "texto": "Art. 3 Fracción III — Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita"
+      },
+      {
+        "tipo": "parrafo",
+        "texto": "Se entiende por <strong>beneficiario controlador</strong> la persona física o grupo de personas físicas que:"
+      },
+      {
+        "tipo": "lista_alpha",
+        "lista": [
+          "Directamente o por medio de alguna persona cliente o usuaria <strong>obtiene, en última instancia, el beneficio</strong> de goce, uso, disfrute, aprovechamiento o disposición del bien o servicio derivado de la realización de un acto u operación con quien realice una Actividad Vulnerable.",
+          "<strong>Ejerce el control efectivo en última instancia</strong> de aquella persona moral que, en su carácter de cliente o usuaria, lleve a cabo actos u operaciones con quien realice una Actividad Vulnerable, así como las personas por cuenta de quienes celebra alguno de ellos."
+        ]
+      },
+      {
+        "tipo": "destacado",
+        "texto": "En términos simples: es la <strong>persona física que está detrás de una organización</strong> y tiene el control real o recibe el beneficio final de los recursos o actividades."
+      }
+    ]
+  }
+] %}
+
+{# ── Progress strip ── #}
+<div class="edu-progress reveal-up">
+    {% for m in modulos %}
+    <button class="edu-pip" data-target="mod-{{ m.num }}" title="{{ m.pregunta }}">
+        <span>{{ m.num }}</span>
+    </button>
+    {% endfor %}
+</div>
+
+{# ── Accordion modules ── #}
+<div class="edu-accordion">
+    {% for m in modulos %}
+    <article class="edu-card glass-card reveal-up" id="mod-{{ m.num }}" data-color="{{ m.color }}">
+
+        {# Header / trigger #}
+        <button class="edu-header" aria-expanded="false">
+            <div class="edu-header-left">
+                <span class="edu-num">{{ m.num }}</span>
+                <div>
+                    <h3 class="edu-question">{{ m.pregunta }}</h3>
+                    <p class="edu-summary">{{ m.resumen }}</p>
+                </div>
+            </div>
+            <span class="edu-chevron">›</span>
+        </button>
+
+        {# Body #}
+        <div class="edu-body">
+            <div class="edu-body-inner">
+                {% for bloque in m.cuerpo %}
+
+                    {% if bloque.tipo == "parrafo" %}
+                        <p class="edu-p">{{ bloque.texto | safe }}</p>
+
+                    {% elif bloque.tipo == "subtitulo" %}
+                        <p class="edu-subtitle">{{ bloque.texto | safe }}</p>
+
+                    {% elif bloque.tipo == "referencia" %}
+                        <div class="edu-ref">
+                            <span class="edu-ref-icon">§</span>
+                            <span>{{ bloque.texto }}</span>
+                        </div>
+
+                    {% elif bloque.tipo == "destacado" %}
+                        <div class="edu-highlight">{{ bloque.texto | safe }}</div>
+
+                    {% elif bloque.tipo == "lista" %}
+                        <ul class="edu-list">
+                            {% for item in bloque.lista %}
+                                <li>{{ item | safe }}</li>
+                            {% endfor %}
+                        </ul>
+
+                    {% elif bloque.tipo == "lista_check" %}
+                        <ul class="edu-list edu-list-check">
+                            {% for item in bloque.lista %}
+                                <li>{{ item | safe }}</li>
+                            {% endfor %}
+                        </ul>
+
+                    {% elif bloque.tipo == "lista_alpha" %}
+                        <ol class="edu-list edu-list-alpha">
+                            {% for item in bloque.lista %}
+                                <li>{{ item | safe }}</li>
+                            {% endfor %}
+                        </ol>
+
+                    {% elif bloque.tipo in ("requisitos", "pasos") %}
+                        <div class="edu-box">
+                            <p class="edu-box-title">{{ bloque.titulo }}</p>
+                            <ul class="edu-list">
+                                {% for item in bloque.lista %}
+                                    <li>{{ item | safe }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+            </div>
+        </div>
+
+    </article>
+    {% endfor %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const headers = document.querySelectorAll(".edu-header");
+
+    headers.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const card  = btn.closest(".edu-card");
+            const body  = card.querySelector(".edu-body");
+            const inner = card.querySelector(".edu-body-inner");
+            const open  = card.classList.contains("open");
+
+            // Close all
+            document.querySelectorAll(".edu-card.open").forEach(c => {
+                c.classList.remove("open");
+                c.querySelector(".edu-header").setAttribute("aria-expanded", "false");
+                c.querySelector(".edu-body").style.maxHeight = "0";
+            });
+
+            // Toggle clicked
+            if (!open) {
+                card.classList.add("open");
+                btn.setAttribute("aria-expanded", "true");
+                body.style.maxHeight = inner.scrollHeight + 32 + "px";
+                card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        });
+    });
+
+    // Progress pip navigation
+    document.querySelectorAll(".edu-pip").forEach(pip => {
+        pip.addEventListener("click", () => {
+            const target = document.getElementById(pip.dataset.target);
+            if (!target) return;
+            target.querySelector(".edu-header").click();
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    });
+
+    // Open first module by default
+    headers[0]?.click();
+});
+</script>
+
+<style>
+/* ── Colour palette per module ─────────────────────────────────────── */
+.edu-card[data-color="blue"]   { --edu-accent: #6ea8fe; --edu-bg: rgba(110,168,254,0.08); }
+.edu-card[data-color="green"]  { --edu-accent: #7ef0c2; --edu-bg: rgba(126,240,194,0.08); }
+.edu-card[data-color="yellow"] { --edu-accent: #ffd166; --edu-bg: rgba(255,209,102,0.08); }
+.edu-card[data-color="teal"]   { --edu-accent: #5dd6db; --edu-bg: rgba(93,214,219,0.08);  }
+.edu-card[data-color="orange"] { --edu-accent: #ff9f43; --edu-bg: rgba(255,159,67,0.08);  }
+.edu-card[data-color="red"]    { --edu-accent: #ff6b7a; --edu-bg: rgba(255,107,122,0.08); }
+.edu-card[data-color="purple"] { --edu-accent: #c07ef9; --edu-bg: rgba(192,126,249,0.08); }
+
+/* ── Progress strip ─────────────────────────────────────────────────── */
+.edu-progress {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.edu-pip {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.17s, border-color 0.17s, color 0.17s, transform 0.17s;
+    display: grid;
+    place-items: center;
+    font-family: ui-monospace, monospace;
+}
+.edu-pip:hover {
+    background: rgba(110,168,254,0.15);
+    border-color: rgba(110,168,254,0.4);
+    color: var(--primary);
+    transform: translateY(-2px);
+}
+
+/* ── Accordion container ─────────────────────────────────────────────── */
+.edu-accordion {
+    display: grid;
+    gap: 12px;
+}
+
+/* ── Individual card ─────────────────────────────────────────────────── */
+.edu-card {
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.edu-card.open {
+    border-color: var(--edu-accent);
+    box-shadow: 0 0 0 1px var(--edu-accent), 0 20px 60px rgba(0,0,0,0.35);
+}
+
+/* ── Header button ───────────────────────────────────────────────────── */
+.edu-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    transition: background 0.17s;
+}
+.edu-header:hover { background: var(--edu-bg); }
+.edu-card.open .edu-header { background: var(--edu-bg); }
+
+.edu-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* Number badge */
+.edu-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--edu-accent);
+    color: #07111f;
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    font-family: ui-monospace, monospace;
+    flex-shrink: 0;
+}
+
+.edu-question {
+    margin: 0 0 3px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+}
+.edu-summary {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+/* Chevron */
+.edu-chevron {
+    font-size: 1.4rem;
+    color: var(--muted);
+    transition: transform 0.25s, color 0.17s;
+    flex-shrink: 0;
+    line-height: 1;
+}
+.edu-card.open .edu-chevron {
+    transform: rotate(90deg);
+    color: var(--edu-accent);
+}
+
+/* ── Body ────────────────────────────────────────────────────────────── */
+.edu-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.edu-body-inner {
+    padding: 0 24px 24px 80px;   /* indent past the number badge */
+    display: grid;
+    gap: 14px;
+}
+
+/* ── Body content styles ─────────────────────────────────────────────── */
+.edu-p {
+    font-size: 0.93rem;
+    line-height: 1.7;
+    color: var(--text);
+}
+.edu-subtitle {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--edu-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+}
+.edu-ref {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.78rem;
+    color: var(--muted);
+    width: fit-content;
+}
+.edu-ref-icon {
+    font-size: 1rem;
+    color: var(--edu-accent);
+    font-weight: 700;
+}
+.edu-highlight {
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: var(--edu-bg);
+    border-left: 3px solid var(--edu-accent);
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--text);
+}
+.edu-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+}
+.edu-list li {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--text);
+}
+.edu-list-check {
+    list-style: none;
+    padding-left: 0;
+}
+.edu-list-check li::before {
+    content: "✓ ";
+    color: var(--edu-accent);
+    font-weight: 700;
+}
+.edu-list-alpha {
+    list-style: lower-alpha;
+    padding-left: 20px;
+}
+.edu-box {
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+}
+.edu-box-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--edu-accent);
+    margin: 0 0 10px;
+}
+
+/* ── Mobile ──────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+    .edu-body-inner { padding: 0 18px 20px; }
+    .edu-header { padding: 14px 16px; gap: 12px; }
+    .edu-header-left { gap: 12px; }
+    .edu-question { font-size: 0.9rem; }
+    .edu-summary { display: none; }
+}
+</style>
+{% endblock %}

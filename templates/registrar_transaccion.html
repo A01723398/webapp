@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Registrar Transacción{% endblock %}
+
+{% block content %}
+<section class="page-intro reveal-up">
+    <div>
+        <div class="eyebrow">Nueva transacción</div>
+        <h2>Registrar transacción</h2>
+        <p>Captura donante, monto, moneda, forma de pago y concepto para control de cumplimiento.</p>
+    </div>
+</section>
+
+<section class="form-layout-single">
+    <article class="glass-card form-card reveal-up">
+        <form method="POST" class="stack-form">
+            <label for="id_donante">Donatario</label>
+            <select id="id_donante" name="id_donante" required>
+                <option value="">Selecciona un donatario</option>
+                {% for d in donantes %}
+                    <option value="{{ d.sat_id }}">{{ d.razon_social }} — {{ d.rfc }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="monto">Monto</label>
+            <input id="monto" name="monto" type="number" step="0.01" min="0" placeholder="0.00" required>
+
+            <label for="moneda">Moneda</label>
+            <select id="moneda" name="moneda" required>
+                <option value="MXN" selected>MXN</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="CAD">CAD</option>
+            </select>
+
+            <label for="id_forma_pago">Forma de pago</label>
+            <select id="id_forma_pago" name="id_forma_pago">
+                <option value="">Selecciona una forma de pago</option>
+                {% for fp in formas_pago %}
+                    <option value="{{ fp.id_forma_pago }}">{{ fp.clave_sat }} - {{ fp.descripcion }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="concepto">Concepto</label>
+            <textarea id="concepto" name="concepto" rows="4" placeholder="Describe el concepto de la transacción"></textarea>
+
+            <button type="submit" class="btn btn-primary btn-glow">Registrar transacción</button>
+        </form>
+    </article>
+</section>
+{% endblock %}

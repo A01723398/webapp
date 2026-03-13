@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Login | Plataforma OSC{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+    <div class="auth-card glass-card reveal-up">
+        <div class="auth-side">
+            <div class="eyebrow">Acceso seguro</div>
+            <h2>Bienvenido de nuevo</h2>
+            <p>
+                Inicia sesión para acceder al panel administrativo o al portal de tu OSC,
+                registrar donatarios y monitorear transacciones con lógica de cumplimiento.
+            </p>
+
+            <div class="feature-list">
+                <div class="feature-pill">Dashboard de KPIs</div>
+                <div class="feature-pill">Alertas UMA</div>
+                <div class="feature-pill">Carga de documentos SAT</div>
+                <div class="feature-pill">Registro local y seguro</div>
+            </div>
+        </div>
+
+        <div class="auth-form-wrap">
+            <form method="POST" class="auth-form">
+                <h3>Iniciar sesión</h3>
+
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" placeholder="Ingresa tu usuario" required>
+
+                <label for="password">Contraseña</label>
+                <input id="password" name="password" type="password" placeholder="Ingresa tu contraseña" required>
+
+                <button type="submit" class="btn btn-primary btn-glow">Entrar</button>
+
+                <div class="auth-footer-link">
+                    <span>¿No tienes cuenta?</span>
+                    <a href="{{ url_for('auth.register') }}">Crear cuenta</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

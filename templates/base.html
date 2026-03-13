@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Plataforma OSC{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-grid"></div>
+
+    <header class="site-header">
+        <div class="brand-wrap">
+            <img src="{{ url_for('static', filename='logo_seedsync.png') }}" alt="SeedSync" class="brand-logo">
+            <div>
+                <h1 class="brand-title">Cumplimiento & Donativos</h1>
+                <p class="brand-subtitle">Plataforma local de registro, validación y monitoreo</p>
+            </div>
+        </div>
+
+        <nav class="top-nav">
+            {% if session.get("user_id") %}
+                {% if session.get("is_admin") %}
+                    <a href="{{ url_for('dashboard.admin_dashboard') }}">Admin</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard.osc_dashboard') }}">Mi panel</a>
+                    <a href="{{ url_for('sat.registrar_donante') }}">Registrar donatario</a>
+                    <a href="{{ url_for('transacciones.registrar_transaccion') }}">Registrar transacción</a>
+                {% endif %}
+                <a href="{{ url_for('educacion.modulos') }}">Educación</a>
+                <a class="nav-logout" href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}">Registro</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">
+                            <span class="flash-dot"></span>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

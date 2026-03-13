@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-intro reveal-up">
+    <div>
+        <div class="eyebrow">Administración global</div>
+        <h2>Dashboard</h2>
+        <p>Vista consolidada de OSCs, donatarios, transacciones y alertas del sistema.</p>
+    </div>
+</section>
+
+<section class="kpi-grid">
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">OSCs registradas</span>
+        <strong class="kpi-value">{{ num_oscs }}</strong>
+    </div>
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Donatarios</span>
+        <strong class="kpi-value">{{ num_donantes }}</strong>
+    </div>
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Transacciones hoy</span>
+        <strong class="kpi-value">{{ num_tx_today }}</strong>
+    </div>
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Transacciones este mes</span>
+        <strong class="kpi-value">{{ num_tx_month }}</strong>
+    </div>
+    <div class="kpi-card glass-card kpi-full reveal-up">
+        <span class="kpi-label">Monto recibido hoy</span>
+        <strong class="kpi-value">${{ monto_today|currency }}</strong>
+    </div>
+    <div class="kpi-card glass-card kpi-full reveal-up">
+        <span class="kpi-label">Monto total acumulado</span>
+        <strong class="kpi-value">${{ monto_total|currency }}</strong>
+    </div>
+</section>
+
+<section class="panel-grid admin-main">
+    <article class="glass-card section-card reveal-up">
+        <div class="card-header-row">
+            <h3>Transacciones recientes</h3>
+            <span class="status-badge ok">{{ recientes|length }} registros</span>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>OSC</th>
+                        <th>Donante</th>
+                        <th>Monto MXN</th>
+                        <th>Fecha</th>
+                        <th>INE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in recientes %}
+                    <tr>
+                        <td class="td-id">{{ tx.id_transaccion }}</td>
+                        <td class="td-name">{{ tx.osc.razon_social if tx.osc else '—' }}</td>
+                        <td class="td-name">{{ tx.donante.razon_social if tx.donante else '—' }}</td>
+                        <td class="td-amount">${{ tx.monto_mxn|currency }}</td>
+                        <td class="td-date">
+                            {{ tx.fecha.strftime('%d %b %Y') if tx.fecha else '—' }}
+                        </td>
+                        <td class="td-badge">
+                            {% if tx.requiere_ine %}
+                                <span class="status-badge danger">Requerida</span>
+                            {% else %}
+                                <span class="status-badge ok">No</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-state-cell">No hay transacciones registradas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="glass-card section-card reveal-up">
+        <div class="card-header-row">
+            <h3>Resumen por donatario</h3>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Razón social</th>
+                        <th>Transacciones</th>
+                        <th>Monto total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in donor_summary %}
+                    <tr>
+                        <td class="td-name">{{ row.razon_social }}</td>
+                        <td>{{ row.num_transacciones }}</td>
+                        <td class="td-amount">${{ row.monto_total|currency }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-state-cell">Sin información todavía.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="glass-card section-card reveal-up">
+    <div class="card-header-row">
+        <h3>Alertas recientes</h3>
+        {% if alertas %}
+            <span class="status-badge warn">{{ alertas|length }} alertas</span>
+        {% endif %}
+    </div>
+
+    <div class="alerts-list" id="alerts-list">
+        {% for alerta in alertas %}
+            <div class="alert-row">
+                <span class="status-badge {{ 'danger' if alerta.nivel == 'critical' else 'warn' }}">
+                    {{ alerta.nivel }}
+                </span>
+                <div>
+                    <strong>{{ alerta.tipo_alerta }}</strong>
+                    <p>{{ alerta.mensaje }}</p>
+                </div>
+            </div>
+        {% else %}
+            <p class="muted">No hay alertas recientes.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+function initPagination(listId, pageSize) {
+    const container = document.getElementById(listId);
+    if (!container) return;
+
+    const items = Array.from(container.children);
+    if (items.length <= pageSize) return;
+
+    let page = 0;
+    const total = Math.ceil(items.length / pageSize);
+
+    const nav = document.createElement('div');
+    nav.className = 'page-nav';
+    container.after(nav);
+
+    function render() {
+        items.forEach((el, i) => {
+            el.hidden = i < page * pageSize || i >= (page + 1) * pageSize;
+        });
+
+        nav.innerHTML = '';
+
+        const prev = document.createElement('button');
+        prev.className = 'btn btn-ghost btn-sm';
+        prev.textContent = '‹ Anterior';
+        prev.disabled = page === 0;
+        prev.addEventListener('click', () => { page--; render(); });
+
+        const info = document.createElement('span');
+        info.className = 'page-info';
+        info.textContent = `${page + 1} / ${total}`;
+
+        const next = document.createElement('button');
+        next.className = 'btn btn-ghost btn-sm';
+        next.textContent = 'Siguiente ›';
+        next.disabled = page >= total - 1;
+        next.addEventListener('click', () => { page++; render(); });
+
+        nav.append(prev, info, next);
+    }
+
+    render();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initPagination('alerts-list', 5);
+});
+</script>
+{% endblock %}

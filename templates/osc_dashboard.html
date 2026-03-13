@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Panel OSC{% endblock %}
+
+{% block content %}
+<section class="page-intro reveal-up">
+    <div>
+        <div class="eyebrow">Mi organización</div>
+        <h2>{{ osc.razon_social if osc else "Panel OSC" }}</h2>
+        <p>Seguimiento de donatarios, transacciones y alertas de cumplimiento.</p>
+    </div>
+
+    <div class="header-actions">
+        <a class="btn btn-ghost" href="{{ url_for('sat.registrar_donante') }}">+ Donatario</a>
+        <a class="btn btn-primary" href="{{ url_for('transacciones.registrar_transaccion') }}">+ Transacción</a>
+    </div>
+</section>
+
+{# ── KPI row: 5 cards, same level, no wrapping ── #}
+<section class="kpi-grid kpi-grid-5">
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Transacciones totales</span>
+        <strong class="kpi-value">{{ num_tx }}</strong>
+    </div>
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Transacciones este mes</span>
+        <strong class="kpi-value">{{ num_tx_month }}</strong>
+    </div>
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Promedio por transacción</span>
+        <strong class="kpi-value">${{ monto_promedio|currency }}</strong>
+    </div>
+    <div class="kpi-card glass-card kpi-accent reveal-up">
+        <span class="kpi-label">Monto total acumulado</span>
+        <strong class="kpi-value">${{ monto_total|currency }}</strong>
+    </div>
+    <div class="kpi-card glass-card kpi-accent reveal-up">
+        <span class="kpi-label">Monto este mes</span>
+        <strong class="kpi-value">${{ monto_mes|currency }}</strong>
+    </div>
+</section>
+
+<section class="panel-grid osc-main">
+    {# ── Donors: richer cards with avatar, RFC, email ── #}
+    <article class="glass-card section-card reveal-up">
+        <div class="card-header-row">
+            <h3>Donatarios registrados</h3>
+            <span class="status-badge ok">{{ donantes|length }}</span>
+        </div>
+
+        <div class="donor-list" id="donors-grid">
+            {% for donante in donantes %}
+                <a class="donor-card"
+                   href="{{ url_for('donatarios.detalle_donatario', id_donante=donante.sat_id) }}">
+                    <div class="donor-avatar">{{ donante.razon_social[0] if donante.razon_social else '?' }}</div>
+                    <div class="donor-info">
+                        <span class="donor-name">{{ donante.razon_social }}</span>
+                        <span class="donor-rfc">{{ donante.rfc }}</span>
+                        {% if donante.correo %}
+                            <span class="donor-email">{{ donante.correo }}</span>
+                        {% elif donante.regimen %}
+                            <span class="donor-email">{{ donante.regimen }}</span>
+                        {% endif %}
+                    </div>
+                    {% if donante.rfc and donante.rfc[-3:] == 'XYZ' %}
+                        <span class="status-badge danger" style="font-size:0.68rem;padding:3px 8px;">Riesgo</span>
+                    {% endif %}
+                    <span class="donor-arrow">›</span>
+                </a>
+            {% else %}
+                <p class="muted">Todavía no has registrado donatarios.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    {# ── Alerts ── #}
+    <article class="glass-card section-card reveal-up">
+        <div class="card-header-row">
+            <h3>Alertas activas</h3>
+            {% if alertas %}
+                <span class="status-badge danger">{{ alertas|length }}</span>
+            {% endif %}
+        </div>
+
+        <div class="alerts-list" id="alerts-list">
+            {% for alerta in alertas %}
+                <div class="alert-row">
+                    <span class="status-badge {{ 'danger' if alerta.nivel == 'critical' else 'warn' }}">
+                        {{ alerta.nivel }}
+                    </span>
+                    <div>
+                        <strong>{{ alerta.tipo_alerta }}</strong>
+                        <p>{{ alerta.mensaje }}</p>
+                    </div>
+                </div>
+            {% else %}
+                <p class="muted">No hay alertas activas.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+{# ── Recent transactions table ── #}
+<section class="glass-card section-card reveal-up">
+    <div class="card-header-row">
+        <h3>Transacciones recientes</h3>
+        <span class="status-badge ok">{{ recientes|length }}</span>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Donante</th>
+                    <th>Monto</th>
+                    <th>Moneda</th>
+                    <th>Monto MXN</th>
+                    <th>Fecha</th>
+                    <th>INE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in recientes %}
+                <tr>
+                    <td class="td-id">{{ tx.id_transaccion }}</td>
+                    <td class="td-name">{{ tx.donante.razon_social if tx.donante else '—' }}</td>
+                    <td>{{ tx.monto|numberfmt }}</td>
+                    <td class="td-mono">{{ tx.moneda }}</td>
+                    <td class="td-amount">${{ tx.monto_mxn|currency }}</td>
+                    <td class="td-date">{{ tx.fecha.strftime('%d %b %Y') if tx.fecha else '—' }}</td>
+                    <td class="td-ine">
+                        {% if tx.requiere_ine and not tx.ine_cargado %}
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                                <span class="status-badge danger">Pendiente</span>
+                                <a class="btn btn-secondary btn-sm"
+                                   href="{{ url_for('ine.subir_ine', id_transaccion=tx.id_transaccion) }}">
+                                    Subir INE
+                                </a>
+                            </div>
+                        {% elif tx.requiere_ine and tx.ine_cargado %}
+                            <span class="status-badge ok">Cargada</span>
+                        {% else %}
+                            <span class="status-badge ok">No requerida</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-state-cell">No hay transacciones todavía.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+function initPagination(listId, pageSize) {
+    const container = document.getElementById(listId);
+    if (!container) return;
+
+    const items = Array.from(container.children);
+    if (items.length <= pageSize) return;
+
+    let page = 0;
+    const total = Math.ceil(items.length / pageSize);
+
+    const nav = document.createElement('div');
+    nav.className = 'page-nav';
+    container.after(nav);
+
+    function render() {
+        items.forEach((el, i) => {
+            el.hidden = i < page * pageSize || i >= (page + 1) * pageSize;
+        });
+
+        nav.innerHTML = '';
+
+        const prev = document.createElement('button');
+        prev.className = 'btn btn-ghost btn-sm';
+        prev.textContent = '‹ Anterior';
+        prev.disabled = page === 0;
+        prev.addEventListener('click', () => { page--; render(); });
+
+        const info = document.createElement('span');
+        info.className = 'page-info';
+        info.textContent = `${page + 1} / ${total}`;
+
+        const next = document.createElement('button');
+        next.className = 'btn btn-ghost btn-sm';
+        next.textContent = 'Siguiente ›';
+        next.disabled = page >= total - 1;
+        next.addEventListener('click', () => { page++; render(); });
+
+        nav.append(prev, info, next);
+    }
+
+    render();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initPagination('alerts-list', 5);
+    initPagination('donors-grid', 10);
+});
+</script>
+{% endblock %}

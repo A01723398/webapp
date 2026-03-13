@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Subir INE{% endblock %}
+
+{% block content %}
+<section class="page-intro reveal-up">
+    <div>
+        <div class="eyebrow">Cumplimiento</div>
+        <h2>Subir INE</h2>
+        <p>Adjunta la identificación del donatario para la transacción marcada por umbral UMA.</p>
+    </div>
+</section>
+
+<section class="form-layout-single">
+    <article class="glass-card form-card reveal-up">
+        <div class="info-panel" style="margin-bottom: 18px;">
+            <p><strong>ID Transacción:</strong> {{ transaccion.id_transaccion }}</p>
+            <p><strong>OSC:</strong> {{ transaccion.osc.razon_social if transaccion.osc else transaccion.id_osc }}</p>
+            <p><strong>Donatario:</strong> {{ transaccion.donante.razon_social if transaccion.donante else transaccion.id_donante }}</p>
+            <p><strong>Monto MXN:</strong> ${{ transaccion.monto_mxn|currency }}</p>
+            <p><strong>Fecha:</strong> {{ transaccion.fecha }}</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="stack-form">
+            <label for="archivo_ine">Archivo INE</label>
+            <input id="archivo_ine" name="archivo_ine" type="file" accept=".png,.jpg,.jpeg,.pdf" required>
+
+            <button type="submit" class="btn btn-primary btn-glow">Subir INE</button>
+        </form>
+    </article>
+</section>
+{% endblock %}

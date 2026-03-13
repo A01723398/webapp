@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Detalle donatario{% endblock %}
+
+{% block content %}
+<section class="page-intro reveal-up">
+    <div>
+        <div class="eyebrow">Expediente del donatario</div>
+        <h2>{{ donatario.razon_social }}</h2>
+        <p>Vista consolidada de identidad SAT, documentos, transacciones y alertas.</p>
+    </div>
+</section>
+
+<section class="kpi-grid">
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">RFC</span>
+        <strong class="kpi-value kpi-text">{{ donatario.rfc }}</strong>
+    </div>
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Correo</span>
+        <strong class="kpi-value kpi-text">{{ donatario.correo or "Sin correo" }}</strong>
+    </div>
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Documentos</span>
+        <strong class="kpi-value">{{ documentos|length }}</strong>
+    </div>
+    <div class="kpi-card glass-card reveal-up">
+        <span class="kpi-label">Alertas</span>
+        <strong class="kpi-value">{{ alertas|length }}</strong>
+    </div>
+</section>
+
+<section class="panel-grid osc-main">
+    <article class="glass-card section-card reveal-up">
+        <div class="card-header-row">
+            <h3>Datos SAT</h3>
+        </div>
+
+        <div class="list-grid">
+            <div class="mini-card">
+                <strong>Razón social</strong>
+                <span>{{ donatario.razon_social }}</span>
+            </div>
+            <div class="mini-card">
+                <strong>RFC</strong>
+                <span>{{ donatario.rfc }}</span>
+            </div>
+            <div class="mini-card">
+                <strong>Correo</strong>
+                <span>{{ donatario.correo or "No disponible" }}</span>
+            </div>
+            <div class="mini-card">
+                <strong>Tipo vialidad</strong>
+                <span>{{ donatario.tipo_vialidad or "—" }}</span>
+            </div>
+            <div class="mini-card">
+                <strong>Nombre vialidad</strong>
+                <span>{{ donatario.nombre_vialidad or "—" }}</span>
+            </div>
+            <div class="mini-card">
+                <strong>Código postal</strong>
+                <span>{{ donatario.cp or "—" }}</span>
+            </div>
+            <div class="mini-card">
+                <strong>Régimen</strong>
+                <span>{{ donatario.regimen or "—" }}</span>
+            </div>
+            <div class="mini-card">
+                <strong>Régimen de capital</strong>
+                <span>{{ donatario.regimen_capital or "—" }}</span>
+            </div>
+        </div>
+    </article>
+
+    <article class="glass-card section-card reveal-up">
+        <div class="card-header-row">
+            <h3>Alertas</h3>
+            {% if alertas %}
+                <span class="status-badge danger">{{ alertas|length }}</span>
+            {% endif %}
+        </div>
+
+        <div class="alerts-list">
+            {% for alerta in alertas %}
+                <div class="alert-row">
+                    <span class="status-badge {{ 'danger' if alerta.nivel == 'critical' else 'warn' }}">
+                        {{ alerta.nivel }}
+                    </span>
+                    <div>
+                        <strong>{{ alerta.tipo_alerta }}</strong>
+                        <p>{{ alerta.mensaje }}</p>
+                        <p class="muted" style="margin-top:6px;font-size:0.8rem;">
+                            {{ alerta.created_at.strftime('%d %b %Y %H:%M') if alerta.created_at else '' }}
+                        </p>
+                    </div>
+                </div>
+            {% else %}
+                <p class="muted">No hay alertas registradas para este donatario.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="glass-card section-card reveal-up">
+    <div class="card-header-row">
+        <h3>Documentos</h3>
+        <span class="status-badge ok">{{ documentos|length }}</span>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Archivo</th>
+                    <th>Fecha subida</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in documentos %}
+                <tr>
+                    <td class="td-name">{{ doc.tipo_documento.nombre_documento if doc.tipo_documento else doc.id_documento }}</td>
+                    <td>
+                        <a href="/{{ doc.url_ubicacion }}" target="_blank" rel="noopener">Ver documento ↗</a>
+                    </td>
+                    <td class="td-date">
+                        {{ doc.fecha_subida.strftime('%d %b %Y') if doc.fecha_subida else '—' }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="empty-state-cell">No hay documentos cargados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="glass-card section-card reveal-up">
+    <div class="card-header-row">
+        <h3>Transacciones históricas</h3>
+        <span class="status-badge ok">{{ transacciones|length }}</span>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>OSC</th>
+                    <th>Monto</th>
+                    <th>Moneda</th>
+                    <th>Monto MXN</th>
+                    <th>Forma de pago</th>
+                    <th>Fecha</th>
+                    <th>INE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transacciones %}
+                <tr>
+                    <td class="td-id">{{ tx.id_transaccion }}</td>
+                    <td class="td-name">{{ tx.osc.razon_social if tx.osc else '—' }}</td>
+                    <td>{{ tx.monto|numberfmt }}</td>
+                    <td class="td-mono">{{ tx.moneda }}</td>
+                    <td class="td-amount">${{ tx.monto_mxn|currency }}</td>
+                    <td>{{ tx.forma_pago.descripcion if tx.forma_pago else "—" }}</td>
+                    <td class="td-date">{{ tx.fecha.strftime('%d %b %Y') if tx.fecha else '—' }}</td>
+                    <td class="td-ine">
+                        {% if tx.requiere_ine and not tx.ine_cargado %}
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                                <span class="status-badge danger">Pendiente</span>
+                                <a class="btn btn-secondary btn-sm"
+                                   href="{{ url_for('ine.subir_ine', id_transaccion=tx.id_transaccion) }}">
+                                    Subir INE
+                                </a>
+                            </div>
+                        {% elif tx.requiere_ine and tx.ine_cargado %}
+                            <span class="status-badge ok">Cargada</span>
+                        {% else %}
+                            <span class="status-badge ok">No requerida</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-state-cell">No hay transacciones registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

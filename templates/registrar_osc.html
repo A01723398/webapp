@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Registrar OSC{% endblock %}
+
+{% block content %}
+<section class="page-intro reveal-up">
+    <div>
+        <div class="eyebrow">Paso 2</div>
+        <h2>Registrar OSC</h2>
+        <p>Completa la validación inicial de tu organización para activar el acceso al panel.</p>
+    </div>
+</section>
+
+<section class="glass-card form-card reveal-up" style="margin-bottom: 24px;">
+    <div class="mode-selector">
+        <button type="button" class="mode-btn active" data-mode="manual">Manual</button>
+        <button type="button" class="mode-btn" data-mode="sat">HTML SAT</button>
+        <button type="button" class="mode-btn" data-mode="qr">QR</button>
+    </div>
+
+    <div class="mode-panel active" id="panel-manual">
+        <form method="POST" class="stack-form">
+            <input type="hidden" name="modo" value="manual">
+
+            <h3>Datos básicos</h3>
+
+            <label for="rfc">RFC</label>
+            <input
+                id="rfc"
+                name="rfc"
+                type="text"
+                required
+                placeholder="RFC de la OSC"
+                value="{{ prefill_data.get('RFC', '') if prefill_data else '' }}"
+            >
+
+            <label for="razon_social">Denominación o Razón Social</label>
+            <input
+                id="razon_social"
+                name="razon_social"
+                type="text"
+                required
+                placeholder="Razón social"
+                value="{{ prefill_data.get('Denominación o Razón Social', '') if prefill_data else '' }}"
+            >
+
+            <label for="correo">Correo electrónico</label>
+            <input
+                id="correo"
+                name="correo"
+                type="email"
+                placeholder="correo@organizacion.org"
+                value="{{ prefill_data.get('Correo electrónico', '') if prefill_data else '' }}"
+            >
+
+            <h3>Dirección (opcional)</h3>
+
+            <label for="entidad">Entidad Federativa</label>
+            <input
+                id="entidad"
+                name="entidad"
+                type="text"
+                placeholder="Entidad Federativa"
+                value="{{ prefill_data.get('Entidad Federativa', '') if prefill_data else '' }}"
+            >
+
+            <label for="municipio">Municipio o delegación</label>
+            <input
+                id="municipio"
+                name="municipio"
+                type="text"
+                placeholder="Municipio o delegación"
+                value="{{ prefill_data.get('Municipio o delegación', '') if prefill_data else '' }}"
+            >
+
+            <label for="colonia">Colonia</label>
+            <input
+                id="colonia"
+                name="colonia"
+                type="text"
+                placeholder="Colonia"
+                value="{{ prefill_data.get('Colonia', '') if prefill_data else '' }}"
+            >
+
+            <label for="cp">Código Postal</label>
+            <input
+                id="cp"
+                name="cp"
+                type="text"
+                placeholder="Código Postal"
+                value="{{ prefill_data.get('CP', '') if prefill_data else '' }}"
+            >
+
+            <label for="tipo_vialidad">Tipo de vialidad</label>
+            <input
+                id="tipo_vialidad"
+                name="tipo_vialidad"
+                type="text"
+                placeholder="Tipo de vialidad"
+                value="{{ prefill_data.get('Tipo de vialidad', '') if prefill_data else '' }}"
+            >
+
+            <label for="nombre_vialidad">Nombre de la vialidad</label>
+            <input
+                id="nombre_vialidad"
+                name="nombre_vialidad"
+                type="text"
+                placeholder="Nombre de la vialidad"
+                value="{{ prefill_data.get('Nombre de la vialidad', '') if prefill_data else '' }}"
+            >
+
+            <label for="numero_ext">Número exterior</label>
+            <input
+                id="numero_ext"
+                name="numero_ext"
+                type="text"
+                placeholder="Número exterior"
+                value="{{ prefill_data.get('Número exterior', '') if prefill_data else '' }}"
+            >
+
+            <label for="numero_int">Número interior</label>
+            <input
+                id="numero_int"
+                name="numero_int"
+                type="text"
+                placeholder="Número interior"
+                value="{{ prefill_data.get('Número interior', '') if prefill_data else '' }}"
+            >
+
+            <h3>Datos fiscales (opcionales)</h3>
+
+            <label for="regimen">Régimen</label>
+            <input
+                id="regimen"
+                name="regimen"
+                type="text"
+                placeholder="Régimen fiscal"
+                value="{{ prefill_data.get('Régimen', '') if prefill_data else '' }}"
+            >
+
+            <label for="regimen_capital">Régimen de capital</label>
+            <input
+                id="regimen_capital"
+                name="regimen_capital"
+                type="text"
+                placeholder="Régimen de capital"
+                value="{{ prefill_data.get('Régimen de capital', '') if prefill_data else '' }}"
+            >
+
+            <label for="situacion">Situación del contribuyente</label>
+            <input
+                id="situacion"
+                name="situacion"
+                type="text"
+                placeholder="Situación del contribuyente"
+                value="{{ prefill_data.get('Situación del contribuyente', '') if prefill_data else '' }}"
+            >
+
+            <h3>Fechas (opcionales)</h3>
+
+            <label for="fecha_constitucion">Fecha de constitución</label>
+            <input
+                id="fecha_constitucion"
+                type="date"
+                name="fecha_constitucion"
+            >
+
+            <label for="fecha_inicio_operaciones">Fecha inicio operaciones</label>
+            <input
+                id="fecha_inicio_operaciones"
+                type="date"
+                name="fecha_inicio_operaciones"
+            >
+
+            <label for="fecha_ultimo_cambio">Fecha del último cambio de situación</label>
+            <input
+                id="fecha_ultimo_cambio"
+                type="date"
+                name="fecha_ultimo_cambio"
+            >
+
+            <label for="fecha_alta">Fecha de alta</label>
+            <input
+                id="fecha_alta"
+                type="date"
+                name="fecha_alta"
+            >
+
+            <button type="submit" class="btn btn-primary btn-glow">
+                Registrar OSC
+            </button>
+        </form>
+    </div>
+
+    <div class="mode-panel" id="panel-sat">
+        <form method="POST" enctype="multipart/form-data" class="stack-form">
+            <input type="hidden" name="modo" value="upload_html">
+
+            <h3>Registro por HTML SAT</h3>
+            <p class="muted">
+                Sube el HTML recuperado del SAT y, si lo deseas, la captura o screenshot asociada.
+            </p>
+
+            <label for="archivo_html">Archivo HTML SAT</label>
+            <input
+                id="archivo_html"
+                name="archivo_html"
+                type="file"
+                accept=".html,.htm"
+                required
+            >
+
+            <label for="archivo_screenshot">Screenshot SAT (opcional)</label>
+            <input
+                id="archivo_screenshot"
+                name="archivo_screenshot"
+                type="file"
+                accept=".png,.jpg,.jpeg,.pdf"
+            >
+
+            <button type="submit" class="btn btn-secondary">
+                Registrar desde SAT
+            </button>
+        </form>
+    </div>
+
+    <div class="mode-panel" id="panel-qr">
+        {% if prefill_data %}
+        <div class="glass-card helper-card" style="margin-bottom: 18px;">
+            <h3>Confirmar datos recuperados por QR</h3>
+            <p class="muted">Se detectaron datos SAT automáticamente. Puedes confirmarlos aquí.</p>
+
+            <form method="POST" class="stack-form">
+                <input type="hidden" name="modo" value="qr_session">
+
+                <label>RFC</label>
+                <input type="text" value="{{ prefill_data.get('RFC', '') }}" disabled>
+
+                <label>Denominación o Razón Social</label>
+                <input type="text" value="{{ prefill_data.get('Denominación o Razón Social', '') }}" disabled>
+
+                <label>Correo electrónico</label>
+                <input type="text" value="{{ prefill_data.get('Correo electrónico', '') }}" disabled>
+
+                <button type="submit" class="btn btn-primary btn-glow">
+                    Confirmar registro desde QR
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="helper-card">
+            <h3>Procesamiento automático por QR</h3>
+            <p class="muted">
+                También puedes recuperar automáticamente la información SAT desde un QR o un enlace.
+            </p>
+            <a class="btn btn-secondary" href="{{ url_for('qr.procesar_qr') }}">
+                Procesar QR SAT
+            </a>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const buttons = document.querySelectorAll(".mode-btn");
+    const panels = document.querySelectorAll(".mode-panel");
+
+    buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            buttons.forEach(b => b.classList.remove("active"));
+            panels.forEach(p => p.classList.remove("active"));
+
+            btn.classList.add("active");
+            const mode = btn.dataset.mode;
+            document.getElementById("panel-" + mode).classList.add("active");
+        });
+    });
+});
+</script>
+{% endblock %}

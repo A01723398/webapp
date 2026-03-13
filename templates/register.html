@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Registro | Plataforma OSC{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+    <div class="auth-card glass-card reveal-up">
+        <div class="auth-side">
+            <div class="eyebrow">Nuevo acceso</div>
+            <h2>Crea tu cuenta</h2>
+            <p>
+                Primero crea tu acceso a la plataforma. Después registrarás tu OSC
+                y vincularemos tu cuenta con la información SAT correspondiente.
+            </p>
+
+            <div class="info-panel">
+                <strong>Flujo:</strong>
+                <p>1. Crear cuenta → 2. Registrar OSC → 3. Entrar al panel</p>
+            </div>
+        </div>
+
+        <div class="auth-form-wrap">
+            <form method="POST" class="auth-form">
+                <h3>Registro</h3>
+
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" placeholder="Elige un username" required>
+
+                <label for="password">Contraseña</label>
+                <input id="password" name="password" type="password" placeholder="Crea una contraseña" required>
+
+                <label for="telegram_id">Telegram ID (opcional)</label>
+                <input id="telegram_id" name="telegram_id" type="text" placeholder="Ej. 123456789">
+
+                <button type="submit" class="btn btn-primary btn-glow">Crear cuenta</button>
+
+                <div class="auth-footer-link">
+                    <span>¿Ya tienes cuenta?</span>
+                    <a href="{{ url_for('auth.login') }}">Volver al login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

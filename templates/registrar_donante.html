@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+{% block title %}Registrar Donatario{% endblock %}
+
+{% block content %}
+<section class="page-intro reveal-up">
+    <div>
+        <div class="eyebrow">Nuevo donatario</div>
+        <h2>Registrar donatario</h2>
+        <p>Da de alta un donante desde el SAT o ingrésalo manualmente.</p>
+    </div>
+</section>
+
+<section class="glass-card form-card reveal-up" style="margin-bottom: 24px;">
+
+    {# ── Top-level mode tabs ── #}
+    <div class="mode-selector">
+        <button type="button" class="mode-btn {% if not prefill_data %}active{% endif %}" data-mode="manual">Manual</button>
+        <button type="button" class="mode-btn" data-mode="sat">HTML SAT</button>
+        <button type="button" class="mode-btn {% if prefill_data %}active{% endif %}" data-mode="qr">QR SAT</button>
+    </div>
+
+    {# ════════════════════════════════════════
+       PANEL: Manual
+    ════════════════════════════════════════ #}
+    <div class="mode-panel {% if not prefill_data %}active{% endif %}" id="panel-manual">
+        <form method="POST" class="stack-form">
+            <input type="hidden" name="modo" value="manual">
+
+            <h3>Datos básicos</h3>
+            <label for="rfc">RFC *</label>
+            <input id="rfc" name="rfc" type="text" required placeholder="Ej. XAXX010101000">
+
+            <label for="razon_social">Denominación o Razón Social *</label>
+            <input id="razon_social" name="razon_social" type="text" required placeholder="Nombre completo o razón social">
+
+            <label for="correo">Correo electrónico</label>
+            <input id="correo" name="correo" type="email" placeholder="correo@ejemplo.com">
+
+            <h3>Dirección (opcional)</h3>
+            <label for="entidad">Entidad Federativa</label>
+            <input id="entidad" name="entidad" type="text" placeholder="Ej. Ciudad de México">
+
+            <label for="municipio">Municipio o delegación</label>
+            <input id="municipio" name="municipio" type="text" placeholder="Municipio o delegación">
+
+            <label for="colonia">Colonia</label>
+            <input id="colonia" name="colonia" type="text" placeholder="Colonia">
+
+            <label for="cp">Código Postal</label>
+            <input id="cp" name="cp" type="text" placeholder="Ej. 06600">
+
+            <label for="tipo_vialidad">Tipo de vialidad</label>
+            <input id="tipo_vialidad" name="tipo_vialidad" type="text" placeholder="Calle, Avenida, etc.">
+
+            <label for="nombre_vialidad">Nombre de la vialidad</label>
+            <input id="nombre_vialidad" name="nombre_vialidad" type="text" placeholder="Nombre de la calle">
+
+            <label for="numero_ext">Número exterior</label>
+            <input id="numero_ext" name="numero_ext" type="text" placeholder="Núm. exterior">
+
+            <label for="numero_int">Número interior</label>
+            <input id="numero_int" name="numero_int" type="text" placeholder="Núm. interior">
+
+            <h3>Datos fiscales (opcional)</h3>
+            <label for="regimen">Régimen</label>
+            <input id="regimen" name="regimen" type="text" placeholder="Régimen fiscal">
+
+            <label for="regimen_capital">Régimen de capital</label>
+            <input id="regimen_capital" name="regimen_capital" type="text" placeholder="Régimen de capital">
+
+            <label for="situacion">Situación del contribuyente</label>
+            <input id="situacion" name="situacion" type="text" placeholder="Situación del contribuyente">
+
+            <h3>Fechas (opcional)</h3>
+            <label for="fecha_constitucion">Fecha de constitución</label>
+            <input id="fecha_constitucion" type="date" name="fecha_constitucion">
+
+            <label for="fecha_inicio_operaciones">Fecha de inicio de operaciones</label>
+            <input id="fecha_inicio_operaciones" type="date" name="fecha_inicio_operaciones">
+
+            <label for="fecha_ultimo_cambio">Fecha del último cambio de situación</label>
+            <input id="fecha_ultimo_cambio" type="date" name="fecha_ultimo_cambio">
+
+            <label for="fecha_alta">Fecha de alta</label>
+            <input id="fecha_alta" type="date" name="fecha_alta">
+
+            <button type="submit" class="btn btn-primary btn-glow">Registrar donatario</button>
+        </form>
+    </div>
+
+    {# ════════════════════════════════════════
+       PANEL: HTML SAT upload
+    ════════════════════════════════════════ #}
+    <div class="mode-panel" id="panel-sat">
+        <form method="POST" enctype="multipart/form-data" class="stack-form">
+            <input type="hidden" name="modo" value="upload_html">
+
+            <h3>Registro por HTML SAT</h3>
+            <p class="muted">Sube el HTML de la constancia de situación fiscal del SAT.</p>
+
+            <label for="archivo_html">Archivo HTML SAT *</label>
+            <input id="archivo_html" name="archivo_html" type="file" accept=".html,.htm" required>
+
+            <label for="archivo_screenshot">Screenshot / imagen (opcional)</label>
+            <input id="archivo_screenshot" name="archivo_screenshot" type="file" accept=".png,.jpg,.jpeg,.pdf">
+
+            <button type="submit" class="btn btn-secondary">Registrar desde SAT</button>
+        </form>
+    </div>
+
+    {# ════════════════════════════════════════
+       PANEL: QR SAT
+       — State A: capture (no prefill)
+       — State B: review/edit (prefill_data set)
+    ════════════════════════════════════════ #}
+    <div class="mode-panel {% if prefill_data %}active{% endif %}" id="panel-qr">
+
+        {% if prefill_data %}
+        {# ── STATE B: Review & edit extracted data ── #}
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px 16px;
+                    border-radius:10px;background:rgba(109,211,160,0.09);border:1px solid rgba(109,211,160,0.25);">
+            <span class="status-badge ok">✓ SAT</span>
+            <span style="font-size:0.9rem;">Datos extraídos del SAT. Revisa, edita si es necesario y confirma.</span>
+        </div>
+
+        <form method="POST" class="stack-form">
+            <input type="hidden" name="modo" value="qr_session">
+
+            <h3>Datos básicos</h3>
+            <label for="qr_rfc">RFC *</label>
+            <input id="qr_rfc" name="rfc" type="text" required
+                   value="{{ prefill_data.get('RFC', '') }}">
+
+            <label for="qr_razon_social">Denominación o Razón Social *</label>
+            <input id="qr_razon_social" name="razon_social" type="text" required
+                   value="{{ prefill_data.get('Denominación o Razón Social', '') }}">
+
+            <label for="qr_correo">Correo electrónico</label>
+            <input id="qr_correo" name="correo" type="email"
+                   value="{{ prefill_data.get('Correo electrónico', '') }}">
+
+            <h3>Dirección</h3>
+            <label for="qr_entidad">Entidad Federativa</label>
+            <input id="qr_entidad" name="entidad" type="text"
+                   value="{{ prefill_data.get('Entidad Federativa', '') }}">
+
+            <label for="qr_municipio">Municipio o delegación</label>
+            <input id="qr_municipio" name="municipio" type="text"
+                   value="{{ prefill_data.get('Municipio o delegación', '') }}">
+
+            <label for="qr_colonia">Colonia</label>
+            <input id="qr_colonia" name="colonia" type="text"
+                   value="{{ prefill_data.get('Colonia', '') }}">
+
+            <label for="qr_cp">Código Postal</label>
+            <input id="qr_cp" name="cp" type="text"
+                   value="{{ prefill_data.get('CP', '') or prefill_data.get('Código Postal', '') }}">
+
+            <label for="qr_tipo_vialidad">Tipo de vialidad</label>
+            <input id="qr_tipo_vialidad" name="tipo_vialidad" type="text"
+                   value="{{ prefill_data.get('Tipo de vialidad', '') }}">
+
+            <label for="qr_nombre_vialidad">Nombre de la vialidad</label>
+            <input id="qr_nombre_vialidad" name="nombre_vialidad" type="text"
+                   value="{{ prefill_data.get('Nombre de la vialidad', '') }}">
+
+            <label for="qr_numero_ext">Número exterior</label>
+            <input id="qr_numero_ext" name="numero_ext" type="text"
+                   value="{{ prefill_data.get('Número exterior', '') }}">
+
+            <label for="qr_numero_int">Número interior</label>
+            <input id="qr_numero_int" name="numero_int" type="text"
+                   value="{{ prefill_data.get('Número interior', '') }}">
+
+            <h3>Datos fiscales</h3>
+            <label for="qr_regimen">Régimen</label>
+            <input id="qr_regimen" name="regimen" type="text"
+                   value="{{ prefill_data.get('Régimen', '') }}">
+
+            <label for="qr_regimen_capital">Régimen de capital</label>
+            <input id="qr_regimen_capital" name="regimen_capital" type="text"
+                   value="{{ prefill_data.get('Régimen de capital', '') }}">
+
+            <label for="qr_situacion">Situación del contribuyente</label>
+            <input id="qr_situacion" name="situacion" type="text"
+                   value="{{ prefill_data.get('Situación del contribuyente', '') }}">
+
+            <h3>Fechas</h3>
+            <label for="qr_fecha_constitucion">Fecha de constitución</label>
+            <input id="qr_fecha_constitucion" type="date" name="fecha_constitucion">
+
+            <label for="qr_fecha_inicio">Fecha de inicio de operaciones</label>
+            <input id="qr_fecha_inicio" type="date" name="fecha_inicio_operaciones">
+
+            <label for="qr_fecha_cambio">Fecha del último cambio de situación</label>
+            <input id="qr_fecha_cambio" type="date" name="fecha_ultimo_cambio">
+
+            <label for="qr_fecha_alta">Fecha de alta</label>
+            <input id="qr_fecha_alta" type="date" name="fecha_alta">
+
+            <button type="submit" class="btn btn-primary btn-glow">Confirmar y registrar donatario</button>
+        </form>
+
+        <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border-soft);">
+            <p class="muted" style="margin-bottom:12px;">¿Los datos no son correctos? Captura un nuevo QR:</p>
+            <div id="qr-rescan-area">
+                {% include "_qr_capture_forms.html" ignore missing %}
+                {{ _render_qr_forms() if _render_qr_forms is defined }}
+            </div>
+            {# Inline rescan sub-panel #}
+            <div class="qr-sub-tabs" style="margin-top:8px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="show-rescan">Nuevo escaneo QR ↓</button>
+            </div>
+            <div id="rescan-panel" style="display:none;margin-top:16px;">
+                {% include "_qr_input_panels.html" ignore missing %}
+                {# Fallback inline forms #}
+                <div class="mode-selector">
+                    <button type="button" class="mode-btn active rescan-btn" data-target="rescan-imagen">Imagen</button>
+                    <button type="button" class="mode-btn rescan-btn" data-target="rescan-url">URL</button>
+                    <button type="button" class="mode-btn rescan-btn" data-target="rescan-webcam">Webcam</button>
+                </div>
+                <div id="rescan-imagen" class="rescan-panel-inner active">
+                    <form method="POST" action="{{ url_for('qr.procesar_qr') }}" enctype="multipart/form-data" class="stack-form">
+                        <input type="hidden" name="modo" value="imagen">
+                        <input type="hidden" name="destino" value="donante">
+                        <label>Imagen QR</label>
+                        <input name="archivo_qr" type="file" accept=".png,.jpg,.jpeg" required>
+                        <button type="submit" class="btn btn-secondary">Procesar imagen</button>
+                    </form>
+                </div>
+                <div id="rescan-url" class="rescan-panel-inner" style="display:none;">
+                    <form method="POST" action="{{ url_for('qr.procesar_qr') }}" class="stack-form">
+                        <input type="hidden" name="modo" value="url">
+                        <input type="hidden" name="destino" value="donante">
+                        <label>URL SAT</label>
+                        <textarea name="qr_url" rows="4" placeholder="Pega aquí el enlace del QR SAT" required></textarea>
+                        <button type="submit" class="btn btn-secondary">Procesar enlace</button>
+                    </form>
+                </div>
+                <div id="rescan-webcam" class="rescan-panel-inner" style="display:none;">
+                    <form method="POST" action="{{ url_for('qr.procesar_qr') }}" class="stack-form" id="rescan-webcam-form">
+                        <input type="hidden" name="modo" value="webcam">
+                        <input type="hidden" name="destino" value="donante">
+                        <input type="hidden" name="qr_url_webcam" id="rescan-qr-url-webcam">
+                        <div class="webcam-wrap"><video id="rescan-video" autoplay playsinline muted></video></div>
+                        <canvas id="rescan-canvas" style="display:none;"></canvas>
+                        <div class="webcam-actions">
+                            <button type="button" class="btn btn-ghost btn-sm" id="rescan-start-cam">Activar cámara</button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="rescan-stop-cam">Detener</button>
+                        </div>
+                        <p class="muted" id="rescan-cam-status">Activa la cámara y apunta al QR SAT.</p>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        {# ── STATE A: QR capture (image / URL / webcam) ── #}
+        <div class="mode-selector">
+            <button type="button" class="mode-btn active qr-cap-btn" data-target="cap-imagen">Imagen</button>
+            <button type="button" class="mode-btn qr-cap-btn" data-target="cap-url">URL SAT</button>
+            <button type="button" class="mode-btn qr-cap-btn" data-target="cap-webcam">Webcam</button>
+        </div>
+
+        <div id="cap-imagen" class="qr-cap-panel active">
+            <form method="POST" action="{{ url_for('qr.procesar_qr') }}" enctype="multipart/form-data" class="stack-form">
+                <input type="hidden" name="modo" value="imagen">
+                <input type="hidden" name="destino" value="donante">
+                <p class="muted" style="margin-bottom:4px;">Sube una fotografía o captura de pantalla del QR SAT.</p>
+                <label for="cap_archivo_qr">Imagen QR *</label>
+                <input id="cap_archivo_qr" name="archivo_qr" type="file" accept=".png,.jpg,.jpeg" required>
+                <button type="submit" class="btn btn-primary">Procesar imagen QR</button>
+            </form>
+        </div>
+
+        <div id="cap-url" class="qr-cap-panel" style="display:none;">
+            <form method="POST" action="{{ url_for('qr.procesar_qr') }}" class="stack-form">
+                <input type="hidden" name="modo" value="url">
+                <input type="hidden" name="destino" value="donante">
+                <p class="muted" style="margin-bottom:4px;">Pega directamente el enlace que contiene el QR del SAT.</p>
+                <label for="cap_qr_url">URL SAT *</label>
+                <textarea id="cap_qr_url" name="qr_url" rows="5"
+                          placeholder="https://sat.gob.mx/..." required></textarea>
+                <button type="submit" class="btn btn-secondary">Procesar enlace</button>
+            </form>
+        </div>
+
+        <div id="cap-webcam" class="qr-cap-panel" style="display:none;">
+            <form method="POST" action="{{ url_for('qr.procesar_qr') }}" class="stack-form" id="cap-webcam-form">
+                <input type="hidden" name="modo" value="webcam">
+                <input type="hidden" name="destino" value="donante">
+                <input type="hidden" name="qr_url_webcam" id="cap-qr-url-webcam">
+                <p class="muted" style="margin-bottom:8px;">Activa la cámara y apunta al código QR del SAT. Se detecta automáticamente.</p>
+                <div class="webcam-wrap">
+                    <video id="cap-video" autoplay playsinline muted></video>
+                    <canvas id="cap-canvas" style="display:none;"></canvas>
+                </div>
+                <div class="webcam-actions">
+                    <button type="button" class="btn btn-secondary" id="cap-start-cam">Activar cámara</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="cap-stop-cam">Detener</button>
+                </div>
+                <p class="muted" id="cap-cam-status">Presiona "Activar cámara" para comenzar.</p>
+            </form>
+        </div>
+        {% endif %}
+
+    </div>{# end panel-qr #}
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // ── Top-level tab switching ──────────────────────────────
+    document.querySelectorAll(".mode-btn[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".mode-btn[data-mode]").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".mode-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById("panel-" + btn.dataset.mode)?.classList.add("active");
+        });
+    });
+
+    // ── QR capture sub-tabs (State A) ───────────────────────
+    document.querySelectorAll(".qr-cap-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".qr-cap-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".qr-cap-panel").forEach(p => p.style.display = "none");
+            btn.classList.add("active");
+            const target = document.getElementById(btn.dataset.target);
+            if (target) target.style.display = "";
+        });
+    });
+
+    // ── Rescan sub-tabs (State B) ────────────────────────────
+    document.querySelectorAll(".rescan-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".rescan-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".rescan-panel-inner").forEach(p => p.style.display = "none");
+            btn.classList.add("active");
+            const target = document.getElementById(btn.dataset.target);
+            if (target) target.style.display = "";
+        });
+    });
+
+    document.getElementById("show-rescan")?.addEventListener("click", function() {
+        const panel = document.getElementById("rescan-panel");
+        if (panel) {
+            panel.style.display = panel.style.display === "none" ? "" : "none";
+            this.textContent = panel.style.display === "none" ? "Nuevo escaneo QR ↓" : "Ocultar ↑";
+        }
+    });
+
+    // ── Webcam QR scanner (reusable) ────────────────────────
+    function setupWebcam({ videoId, canvasId, formId, inputId, statusId, startId, stopId }) {
+        const video  = document.getElementById(videoId);
+        const canvas = document.getElementById(canvasId);
+        const form   = document.getElementById(formId);
+        const input  = document.getElementById(inputId);
+        const status = document.getElementById(statusId);
+        const startBtn = document.getElementById(startId);
+        const stopBtn  = document.getElementById(stopId);
+
+        if (!video || !form) return;
+
+        const ctx = canvas?.getContext("2d", { willReadFrequently: true });
+        let stream = null, scanning = false, submitting = false, rafId = null;
+
+        function isSatLink(t) { return t && t.toLowerCase().includes("sat.gob.mx"); }
+
+        async function start() {
+            if (scanning) return;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+                video.srcObject = stream;
+                await video.play();
+                scanning = true;
+                submitting = false;
+                if (status) status.textContent = "Cámara activa. Buscando QR SAT...";
+                scan();
+            } catch(e) {
+                if (status) status.textContent = "No se pudo activar la cámara.";
+            }
+        }
+
+        function stop(msg = true) {
+            scanning = false;
+            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+            video.srcObject = null;
+            if (msg && status) status.textContent = "Cámara detenida.";
+        }
+
+        function scan() {
+            if (!scanning || submitting) return;
+            if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(data.data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" });
+                if (code && isSatLink(code.data.trim())) {
+                    submitting = true;
+                    if (input) input.value = code.data.trim();
+                    if (status) status.textContent = "QR detectado. Procesando...";
+                    stop(false);
+                    form.submit();
+                    return;
+                } else if (code) {
+                    if (status) status.textContent = "QR detectado, pero no es del SAT.";
+                }
+            }
+            rafId = requestAnimationFrame(scan);
+        }
+
+        startBtn?.addEventListener("click", start);
+        stopBtn?.addEventListener("click",  () => stop(true));
+        window.addEventListener("beforeunload", () => stop(false));
+    }
+
+    // State A webcam
+    setupWebcam({
+        videoId: "cap-video", canvasId: "cap-canvas",
+        formId: "cap-webcam-form", inputId: "cap-qr-url-webcam",
+        statusId: "cap-cam-status", startId: "cap-start-cam", stopId: "cap-stop-cam"
+    });
+
+    // State B rescan webcam
+    setupWebcam({
+        videoId: "rescan-video", canvasId: "rescan-canvas",
+        formId: "rescan-webcam-form", inputId: "rescan-qr-url-webcam",
+        statusId: "rescan-cam-status", startId: "rescan-start-cam", stopId: "rescan-stop-cam"
+    });
+});
+</script>
+{% endblock %}
